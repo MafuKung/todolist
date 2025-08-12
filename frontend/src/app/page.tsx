@@ -9,17 +9,17 @@ import Spinner from '@/components/Spinner';
 
 export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [status, setStatus] = useState<'all'|'pending'|'done'>('all');
+  const [status, setStatus] = useState<'all' | 'pending' | 'done'>('all');
   const [sort, setSort] = useState('createdAt:desc');
   const [loading, setLoading] = useState(false);
-  const [err, setErr] = useState<string|null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
   const refresh = async () => {
     setLoading(true); setErr(null);
     try {
       const data = await TaskAPI.list(`status=${status}&sort=${sort}`);
       setTasks(data);
-    } catch (e:any) {
+    } catch (e: any) {
       setErr(e.message || 'error');
     } finally {
       setLoading(false);
@@ -28,17 +28,24 @@ export default function Home() {
 
   useEffect(() => { refresh(); }, [status, sort]);
 
-  const onCreate = async (title: string) => {
-    await TaskAPI.create({ title });
+  const onCreate = async (title: string, description?: string) => {
+    await TaskAPI.create({ title, description });
     await refresh();
   };
+
   const onToggle = async (t: Task) => {
     const next = t.status === 'done' ? 'pending' : 'done';
     await TaskAPI.update(t.id, { status: next });
     await refresh();
   };
+
   const onDelete = async (t: Task) => {
     await TaskAPI.remove(t.id);
+    await refresh();
+  };
+
+  const onUpdate = async (id: number, payload: Partial<Task>) => {
+    await TaskAPI.update(id, payload);
     await refresh();
   };
 
@@ -62,7 +69,13 @@ export default function Home() {
           ) : (
             <ul className="space-y-2">
               {tasks.map(t => (
-                <TaskItem key={t.id} task={t} onToggle={onToggle} onDelete={onDelete} />
+                <TaskItem
+                  key={t.id}
+                  task={t}
+                  onToggle={onToggle}
+                  onDelete={onDelete}
+                  onUpdate={onUpdate}
+                />
               ))}
             </ul>
           )}
