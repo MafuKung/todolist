@@ -26,6 +26,19 @@ export default function TaskItem(
         setEditing(false);
     };
 
+    const deadline = task as any as { deadline?: string }; // type client-side
+    const d = deadline.deadline ? new Date(deadline.deadline) : null;
+    const now = new Date();
+    const soonMs = 1000 * 60 * 60 * 24; // 24h
+    const badge =
+        d
+            ? d.getTime() < now.getTime()
+                ? { text: 'Overdue', cls: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' }
+                : d.getTime() - now.getTime() <= soonMs
+                    ? { text: 'Due soon', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' }
+                    : { text: d.toLocaleString(), cls: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300' }
+            : null;
+
     const cancel = () => {
         setTitle(task.title);
         setDesc(task.description || '');
@@ -71,6 +84,11 @@ export default function TaskItem(
                                 value={desc}
                                 onChange={(e) => setDesc(e.target.value)}
                             />
+                        )}
+                        {badge && (
+                            <div className={`inline-flex mt-1 px-2 py-1 text-xs rounded-full ${badge.cls}`}>
+                                {badge.text}
+                            </div>
                         )}
                     </div>
                 </div>
