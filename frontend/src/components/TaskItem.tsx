@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { Task } from '@/lib/api';
+import StatusBadge from '@/components/StatusBadge';
 
 export default function TaskItem(
     { task, onToggle, onDelete, onUpdate }:
@@ -14,11 +15,13 @@ export default function TaskItem(
     const [editing, setEditing] = useState(false);
     const [title, setTitle] = useState(task.title);
     const [desc, setDesc] = useState(task.description || '');
-
     const checked = task.status === 'done';
 
     const save = async () => {
-        const payload: Partial<Task> = { title: title.trim() || task.title, description: desc.trim() || undefined };
+        const payload: Partial<Task> = {
+            title: title.trim() || task.title,
+            description: desc.trim() || undefined,
+        };
         await onUpdate(task.id, payload);
         setEditing(false);
     };
@@ -30,57 +33,85 @@ export default function TaskItem(
     };
 
     return (
-        <li className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 backdrop-blur p-4 flex flex-col gap-3 shadow-sm">
-            <div className="flex items-center justify-between gap-3">
-                <label className="flex items-center gap-3">
+        <li className="group rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 backdrop-blur p-4 shadow-sm transition hover:shadow-md">
+            <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3 flex-1">
                     <input
                         type="checkbox"
-                        className="size-4 accent-blue-600"
+                        className="mt-1 size-4 accent-blue-600"
                         checked={checked}
                         onChange={() => onToggle(task)}
+                        aria-label="toggle status"
                     />
-                    {!editing ? (
-                        <span className={checked ? 'line-through text-neutral-500' : 'text-neutral-900 dark:text-neutral-100'}>
-                            {task.title}
-                        </span>
-                    ) : (
-                        <input
-                            className="border border-neutral-300 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900/60 p-2 rounded-lg outline-none"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                        />
-                    )}
-                </label>
+                    <div className="flex-1 space-y-1">
+                        {!editing ? (
+                            <div className="flex items-center gap-2">
+                                <span className={checked ? 'line-through text-neutral-500' : 'text-neutral-900 dark:text-neutral-100'}>
+                                    {task.title}
+                                </span>
+                                <StatusBadge status={task.status} />
+                            </div>
+                        ) : (
+                            <input
+                                className="w-full border border-neutral-300 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900/60 p-2 rounded-lg outline-none"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                            />
+                        )}
 
-                <div className="flex gap-3">
+                        {/* description */}
+                        {!editing ? (
+                            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                                {task.description || <span className="italic text-neutral-400">No description</span>}
+                            </p>
+                        ) : (
+                            <textarea
+                                className="w-full border border-neutral-300 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900/60 p-2 rounded-lg outline-none"
+                                rows={2}
+                                value={desc}
+                                onChange={(e) => setDesc(e.target.value)}
+                            />
+                        )}
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-2 opacity-80 group-hover:opacity-100 transition">
                     {!editing ? (
                         <>
-                            <button onClick={() => setEditing(true)} className="text-blue-600 hover:text-blue-700">Edit</button>
-                            <button onClick={() => onDelete(task)} className="text-red-600 hover:text-red-700">Delete</button>
+                            <button
+                                onClick={() => setEditing(true)}
+                                className="px-3 py-1 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                                aria-label="edit"
+                            >
+                                Edit
+                            </button>
+                            <button
+                                onClick={() => onDelete(task)}
+                                className="px-3 py-1 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                                aria-label="delete"
+                            >
+                                Delete
+                            </button>
                         </>
                     ) : (
                         <>
-                            <button onClick={save} className="text-green-600 hover:text-green-700">Save</button>
-                            <button onClick={cancel} className="text-neutral-500 hover:text-neutral-600">Cancel</button>
+                            <button
+                                onClick={save}
+                                className="px-3 py-1 rounded-lg text-green-700 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900/20"
+                                aria-label="save"
+                            >
+                                Save
+                            </button>
+                            <button
+                                onClick={cancel}
+                                className="px-3 py-1 rounded-lg text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800/50"
+                                aria-label="cancel"
+                            >
+                                Cancel
+                            </button>
                         </>
                     )}
                 </div>
-            </div>
-
-            {/* description */}
-            <div className="pl-7">
-                {!editing ? (
-                    <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                        {task.description || <span className="italic text-neutral-400">No description</span>}
-                    </p>
-                ) : (
-                    <textarea
-                        className="w-full border border-neutral-300 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900/60 p-2 rounded-lg outline-none"
-                        rows={2}
-                        value={desc}
-                        onChange={(e) => setDesc(e.target.value)}
-                    />
-                )}
             </div>
         </li>
     );
