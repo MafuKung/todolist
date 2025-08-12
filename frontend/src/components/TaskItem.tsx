@@ -21,6 +21,7 @@ export default function TaskItem(
         const payload: Partial<Task> = {
             title: title.trim() || task.title,
             description: desc.trim() || undefined,
+            ...(deadlineLocal !== '' ? { deadline: new Date(deadlineLocal).toISOString() } : { deadline: null }),
         };
         await onUpdate(task.id, payload);
         setEditing(false);
@@ -38,12 +39,18 @@ export default function TaskItem(
                     ? { text: 'Due soon', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' }
                     : { text: d.toLocaleString(), cls: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300' }
             : null;
+    const toLocalInputValue = (iso?: string) =>
+        iso ? new Date(iso).toISOString().slice(0, 16) : '';
 
     const cancel = () => {
         setTitle(task.title);
         setDesc(task.description || '');
         setEditing(false);
     };
+
+    const [deadlineLocal, setDeadlineLocal] = useState(
+        deadline.deadline ? new Date(deadline.deadline).toISOString().slice(0, 16) : ''
+    );
 
     return (
         <li className="group rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 backdrop-blur p-4 shadow-sm transition hover:shadow-md">
@@ -85,6 +92,23 @@ export default function TaskItem(
                                 onChange={(e) => setDesc(e.target.value)}
                             />
                         )}
+                        {editing ? (
+                            <div className="mt-2">
+                                <label className="text-sm text-neutral-600 dark:text-neutral-400 mr-2">Deadline</label>
+                                <input
+                                    type="datetime-local"
+                                    className="w-full border border-neutral-300 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900/60 p-2 rounded-lg"
+                                    value={deadlineLocal}
+                                    onChange={(e) => setDeadlineLocal(e.target.value)}
+                                />
+                            </div>
+                        ) : (
+                            badge && (
+                                <div className={`inline-flex mt-1 px-2 py-1 text-xs rounded-full ${badge.cls}`}>
+                                    {badge.text}
+                                </div>
+                            )
+                        )}
                         {badge && (
                             <div className={`inline-flex mt-1 px-2 py-1 text-xs rounded-full ${badge.cls}`}>
                                 {badge.text}
@@ -97,7 +121,10 @@ export default function TaskItem(
                     {!editing ? (
                         <>
                             <button
-                                onClick={() => setEditing(true)}
+                                onClick={() => {
+                                    setDeadlineLocal(toLocalInputValue(deadline.deadline));
+                                    setEditing(true);
+                                }}
                                 className="px-3 py-1 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
                                 aria-label="edit"
                             >
