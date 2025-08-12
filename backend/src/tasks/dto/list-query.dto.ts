@@ -1,11 +1,11 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger'
+import { IsIn, IsOptional, IsString } from 'class-validator'
 
 export class ListQueryDto {
-  @ApiPropertyOptional({ enum: ['all', 'done', 'pending'], default: 'all' })
-  @IsIn(['all', 'done', 'pending'])
+  @ApiPropertyOptional({ enum: ['all', 'done', 'undone'], default: 'all' })
+  @IsIn(['all', 'done', 'undone'])
   @IsOptional()
-  status?: 'all' | 'done' | 'pending' = 'all';
+  status?: 'all' | 'done' | 'undone' = 'all'
 
   @ApiPropertyOptional({
     description: 'Sort format: field:direction',
@@ -13,5 +13,5 @@ export class ListQueryDto {
   })
   @IsString()
   @IsOptional()
-  sort?: string; // e.g., 'createdAt:desc' or 'createdAt:asc'
+  sort?: string // e.g., 'createdAt:desc' or 'createdAt:asc'
 }
