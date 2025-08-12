@@ -35,8 +35,8 @@ export default function Home() {
 
   useEffect(() => { refresh(); }, [status, sort]);
 
-  const onCreate = async (title: string, description?: string) => {
-    await TaskAPI.create({ title, description });
+  const onCreate = async (title: string, description?: string, deadlineISO?: string) => {
+    await TaskAPI.create({ title, description, ...(deadlineISO ? { deadline: deadlineISO } : {}) });
     await refresh();
   };
 
