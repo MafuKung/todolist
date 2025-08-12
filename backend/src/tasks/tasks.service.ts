@@ -10,7 +10,13 @@ export class TasksService {
     constructor(private readonly prisma: PrismaService) { }
 
     create(data: CreateTaskDto) {
-        return this.prisma.task.create({ data })
+        const { deadline, ...rest } = data;
+        return this.prisma.task.create({
+            data: {
+                ...rest,
+                ...(deadline ? { deadline: new Date(deadline) } : {}),
+            },
+        });
     }
 
     async findAll(query: ListQueryDto) {
@@ -22,16 +28,13 @@ export class TasksService {
         let orderBy: Record<string, 'asc' | 'desc'> = { createdAt: 'desc' };
         if (query.sort) {
             const [field, dir] = query.sort.split(':');
-            if (['createdAt', 'updatedAt'].includes(field) && ['asc', 'desc'].includes(dir)) {
+            if (['createdAt', 'updatedAt','deadline'].includes(field) && ['asc', 'desc'].includes(dir)) {
                 orderBy = { [field]: dir as 'asc' | 'desc' };
             }
         }
 
         return this.prisma.task.findMany({ where, orderBy });
     }
-
-
-
 
     async findOne(id: number) {
         const item = await this.prisma.task.findUnique({ where: { id } })
@@ -41,7 +44,16 @@ export class TasksService {
 
     async update(id: number, data: UpdateTaskDto) {
         await this.findOne(id) // ensure exists
-        return this.prisma.task.update({ where: { id }, data })
+        const { deadline, ...rest } = data;
+        return this.prisma.task.update({
+            where: { id },
+            data: {
+                ...rest,
+                ...(typeof deadline !== 'undefined'
+                    ? { deadline: deadline ? new Date(deadline) : null }
+                    : {}),
+            },
+        });
     }
 
     async remove(id: number) {
