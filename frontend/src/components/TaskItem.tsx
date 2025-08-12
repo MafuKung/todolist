@@ -109,11 +109,6 @@ export default function TaskItem(
                                 </div>
                             )
                         )}
-                        {badge && (
-                            <div className={`inline-flex mt-1 px-2 py-1 text-xs rounded-full ${badge.cls}`}>
-                                {badge.text}
-                            </div>
-                        )}
                     </div>
                 </div>
 
