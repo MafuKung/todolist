@@ -14,23 +14,22 @@ export class TasksService {
     }
 
     async findAll(query: ListQueryDto) {
-        // filter
-        const where: Prisma.TaskWhereInput =
-            query.status && query.status !== 'all'
-                ? { done: query.status === 'done' }
-                : {}
+        const where =
+            (query.status && query.status !== 'all'
+                ? { status: query.status }
+                : {}) as Prisma.TaskWhereInput;
 
-        // sort
-        let orderBy: Record<string, 'asc' | 'desc'> = { createdAt: 'desc' }
+        let orderBy: Record<string, 'asc' | 'desc'> = { createdAt: 'desc' };
         if (query.sort) {
-            const [field, dir] = query.sort.split(':')
+            const [field, dir] = query.sort.split(':');
             if (['createdAt', 'updatedAt'].includes(field) && ['asc', 'desc'].includes(dir)) {
-                orderBy = { [field]: dir as 'asc' | 'desc' }
+                orderBy = { [field]: dir as 'asc' | 'desc' };
             }
         }
 
-        return this.prisma.task.findMany({ where, orderBy })
+        return this.prisma.task.findMany({ where, orderBy });
     }
+
 
 
 
