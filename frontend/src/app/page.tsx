@@ -1,11 +1,12 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { TaskAPI, Task } from '@/lib/api';
 import TaskForm from '@/components/TaskForm';
 import Toolbar from '@/components/Toolbar';
 import TaskItem from '@/components/TaskItem';
 import EmptyState from '@/components/EmptyState';
 import Spinner from '@/components/Spinner';
+import StatsBar from '@/components/StatsBar';
 
 export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -13,6 +14,12 @@ export default function Home() {
   const [sort, setSort] = useState('createdAt:desc');
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+
+  const stats = useMemo(() => {
+    const total = tasks.length;
+    const done = tasks.filter(t => t.status === 'done').length;
+    return { total, done };
+  }, [tasks]);
 
   const refresh = async () => {
     setLoading(true); setErr(null);
@@ -50,15 +57,19 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-dvh bg-neutral-50 dark:bg-black/95">
+    <main className="min-h-dvh bg-gradient-to-b from-neutral-50 to-neutral-100 dark:from-black dark:to-neutral-900">
       <section className="max-w-2xl mx-auto px-4 py-10">
         <div className="mb-6">
           <h1 className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">ToDo List</h1>
+          <p className="text-neutral-600 dark:text-neutral-400 text-sm">Quickly capture, track, and complete your tasks.</p>
         </div>
 
-        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/60 dark:bg-neutral-900/40 backdrop-blur p-5 shadow-sm space-y-5">
+        <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 backdrop-blur p-5 shadow-sm space-y-5">
           <TaskForm onCreate={onCreate} />
-          <Toolbar status={status} setStatus={setStatus} sort={sort} setSort={setSort} />
+          <div className="flex flex-col gap-3">
+            <Toolbar status={status} setStatus={setStatus} sort={sort} setSort={setSort} />
+            <StatsBar total={stats.total} done={stats.done} />
+          </div>
 
           {err && <div className="text-red-600 text-sm">{err}</div>}
 
