@@ -1,0 +1,20 @@
+# common
+.env
+.env.*
+*.log
+.DS_Store
+
+# node
+**/node_modules/
+**/npm-debug.log*
+
+# next.js
+frontend/.next/
+frontend/out/
+frontend/.vercel/
+
+# nestjs
+backend/dist/
+
+# docker
+db_data/
